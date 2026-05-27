@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <h1 th:text="${pageTitle}">Category</h1>
+
+    <form th:action="${mode == 'create'} ? @{/categories} : @{|/categories/${categoryForm.id}|}"
+          th:object="${categoryForm}"
+          method="post"
+          class="card">
+
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" th:field="*{name}" maxlength="80">
+            <small class="error" th:if="${#fields.hasErrors('name')}"
+                   th:errors="*{name}"></small>
+        </div>
+
+        <div class="field">
+            <label for="type">Type</label>
+            <select id="type" th:field="*{type}">
+                <option value="">-- Select Type --</option>
+                <option th:each="t : ${T(org.example.expensetracker.entity.CategoryType).values()}"
+                        th:value="${t}"
+                        th:text="${t}"></option>
+            </select>
+            <small class="error" th:if="${#fields.hasErrors('type')}"
+                   th:errors="*{type}"></small>
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn-ghost" th:href="@{/categories}">Cancel</a>
+            <button type="submit" class="btn btn-primary"
+                    th:text="${mode == 'create'} ? 'Create Category' : 'Save Changes'">Save</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

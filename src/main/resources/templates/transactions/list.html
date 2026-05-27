@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transactions')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Transactions</h1>
+        <a class="btn btn-primary" th:href="@{/transactions/new}">+ New Transaction</a>
+    </div>
+
+    <div th:if="${success}" class="flash success" th:text="${success}"></div>
+    <div th:if="${error}" class="flash error" th:text="${error}"></div>
+
+    <!-- Filter Bar -->
+    <form class="filter-bar card" method="get" th:action="@{/transactions}">
+        <div class="field">
+            <label for="start">From</label>
+            <input type="date" id="start" name="start"
+                   th:value="${start}">
+        </div>
+        <div class="field">
+            <label for="end">To</label>
+            <input type="date" id="end" name="end"
+                   th:value="${end}">
+        </div>
+        <div class="field">
+            <label for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId">
+                <option value="">All Categories</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${c.id == selectedCategory}"></option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-ghost" th:href="@{/transactions}">Clear</a>
+    </form>
+
+    <div th:if="${#lists.isEmpty(transactions)}" class="empty">
+        <p>No transactions found.</p>
+    </div>
+
+    <table class="table" th:unless="${#lists.isEmpty(transactions)}">
+        <thead>
+        <tr>
+            <th>Date</th>
+            <th>Account</th>
+            <th>Category</th>
+            <th>Note</th>
+            <th>Amount</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${transactions}">
+            <td th:text="${t.occurredOn}"></td>
+            <td th:text="${t.account.name}"></td>
+            <td th:text="${t.category.name}"></td>
+            <td th:text="${t.note}"></td>
+            <td th:text="${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td class="actions">
+                <a class="btn btn-ghost"
+                   th:href="@{|/transactions/${t.id}/edit|}">Edit</a>
+                <form th:action="@{|/transactions/${t.id}/delete|}"
+                      method="post" class="inline"
+                      onsubmit="return confirm('Delete this transaction?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <h1>Dashboard</h1>
+
+    <div th:if="${success}" class="flash success" th:text="${success}"></div>
+
+    <!-- Current Month Total -->
+    <section class="card dashboard-total">
+        <h2>This Month's Expenses</h2>
+        <div class="big-number"
+             th:text="${#numbers.formatDecimal(data.total, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+    </section>
+
+    <!-- Top 5 Categories -->
+    <section class="card">
+        <h2>Top 5 Categories</h2>
+        <table class="table" th:if="${not #lists.isEmpty(data.topCategories)}">
+            <thead>
+            <tr>
+                <th>Category</th>
+                <th>Amount</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${data.topCategories}">
+                <td th:text="${row.categoryName}"></td>
+                <td th:text="${#numbers.formatDecimal(row.total, 1, 'COMMA', 2, 'POINT')}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(data.topCategories)}" class="muted">No expenses this month.</p>
+    </section>
+
+    <!-- Recent 10 Transactions -->
+    <section class="card">
+        <h2>Recent Transactions</h2>
+        <table class="table" th:if="${not #lists.isEmpty(data.recent)}">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Account</th>
+                <th>Category</th>
+                <th>Note</th>
+                <th>Amount</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${data.recent}">
+                <td th:text="${t.occurredOn}"></td>
+                <td th:text="${t.account.name}"></td>
+                <td th:text="${t.category.name}"></td>
+                <td th:text="${t.note}"></td>
+                <td th:text="${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(data.recent)}" class="muted">No recent transactions.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

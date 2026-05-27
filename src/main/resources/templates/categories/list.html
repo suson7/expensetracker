@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Categories</h1>
+        <a class="btn btn-primary" th:href="@{/categories/new}">+ New Category</a>
+    </div>
+
+    <div th:if="${success}" class="flash success" th:text="${success}"></div>
+    <div th:if="${error}" class="flash error" th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(categories)}" class="empty">
+        <p>No categories yet. <a th:href="@{/categories/new}">Create your first one.</a></p>
+    </div>
+
+    <table class="table" th:unless="${#lists.isEmpty(categories)}">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Transactions</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="category : ${categories}">
+            <td th:text="${category.name}"></td>
+            <td th:text="${category.type}"></td>
+            <td th:text="${transactionCounts[category.id] ?: 0}"></td>
+            <td class="actions">
+                <a class="btn btn-ghost"
+                   th:href="@{|/categories/${category.id}/edit|}">Edit</a>
+                <form th:action="@{|/categories/${category.id}/delete|}"
+                      method="post" class="inline"
+                      onsubmit="return confirm('Delete this category?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
